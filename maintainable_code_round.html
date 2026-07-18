@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logical & Maintainable Code Round — Python 3 Flash Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f0e7; --paper-2:#efe9dc;
+    --ink:#161514; --rule:#111;
+    --teal:#1f97ae; --teal-soft:#5bc0d0;
+    --coral:#e0514c; --amber:#c98a2b; --muted:#726c60; --line:#d8d0be;
+    --code-bg:#191f26; --code-fg:#e7e3d8;
+    --code-com:#8aa889; --code-str:#e2b871; --code-kw:#5cc4da; --code-fn:#f0938c; --code-num:#c69cf0;
+    --disp:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);background-image:linear-gradient(var(--line) 1px, transparent 1px);background-size:100% 34px;color:var(--ink);font-family:var(--mono);min-height:100vh;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:840px;margin:0 auto;padding:26px 18px 60px;}
+
+  .kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-weight:700;}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(23px,5.4vw,38px);line-height:.98;letter-spacing:-.01em;margin:4px 0 8px;}
+  .sub{font-size:13px;color:var(--muted);line-height:1.55;max-width:68ch;}
+  .rule{height:6px;background:var(--rule);border-radius:2px;margin:12px 0 14px;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11.5px;color:var(--muted);margin:0 0 16px;align-items:center;}
+  .legend b{color:var(--ink);}
+  .dot{display:inline-flex;align-items:center;gap:6px;}
+  .pip{width:11px;height:11px;border-radius:50%;display:inline-block;border:2px solid;}
+  .pip.skip{background:var(--coral);border-color:var(--coral);}
+  .pip.build{background:transparent;border-color:var(--teal);}
+
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+  .chip{font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:6px 11px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:20px;cursor:pointer;transition:.12s;}
+  .chip:hover{background:var(--paper-2);}
+  .chip.active{background:var(--ink);color:var(--paper);}
+
+  .stage{perspective:1600px;margin-bottom:16px;}
+  .card{position:relative;width:100%;min-height:560px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);cursor:pointer;}
+  .card.flipped{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fbf8f1;border:2.5px solid var(--ink);border-radius:14px;box-shadow:7px 8px 0 rgba(17,17,17,.9);padding:24px 24px 20px;display:flex;flex-direction:column;overflow:hidden;}
+  .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+  .eyebrow{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--teal);}
+  .tier{font-family:var(--disp);font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:20px;white-space:nowrap;}
+  .tier.skip{background:var(--coral);color:#fff;}
+  .tier.build{background:transparent;color:var(--teal);border:1.5px solid var(--teal);}
+
+  .front{align-items:stretch;text-align:center;}
+  .front .center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;}
+  .stepnum{font-family:var(--disp);font-weight:700;font-size:13px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+  .term{font-family:var(--disp);font-weight:700;letter-spacing:-.01em;line-height:1.04;font-size:clamp(22px,5vw,36px);margin-top:6px;}
+  .hook{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.5;max-width:42ch;font-style:italic;}
+  .underbar{height:5px;width:min(360px,72%);background:var(--rule);border-radius:2px;margin:18px auto 0;}
+  .flip-hint{margin-top:16px;font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;}
+  .flip-hint b{color:var(--coral);font-weight:700;}
+  .arrow{color:var(--coral);font-family:var(--disp);font-weight:700;}
+
+  .back{transform:rotateY(180deg);}
+  .backscroll{overflow-y:auto;flex:1;display:flex;flex-direction:column;padding-right:3px;}
+  .backscroll::-webkit-scrollbar{width:7px;}
+  .backscroll::-webkit-scrollbar-thumb{background:#cfc7b4;border-radius:4px;}
+  .bterm{font-family:var(--disp);font-weight:700;font-size:clamp(16px,3.4vw,21px);margin:3px 0 2px;line-height:1.08;}
+  .bmeta{font-size:10.5px;color:var(--muted);margin-bottom:8px;}
+  .thinrule{height:3px;background:var(--rule);border-radius:2px;margin:0 0 10px;}
+
+  .sectionlabel{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--teal);font-weight:700;margin:0 0 5px;}
+  .approach{font-size:12.5px;line-height:1.5;color:#242019;margin:0 0 10px;}
+  .approach strong{color:var(--teal);font-weight:700;}
+  .approach code{background:var(--paper-2);border-radius:4px;padding:0 4px;font-size:11px;}
+
+  pre{margin:0 0 11px;background:var(--code-bg);color:var(--code-fg);border-radius:9px;padding:11px 12px;font-family:var(--mono);font-size:11px;line-height:1.5;overflow-x:visible;white-space:pre;border:1px solid #2b333d;}
+  pre::-webkit-scrollbar{height:8px;}
+  pre::-webkit-scrollbar-thumb{background:#39424d;border-radius:4px;}
+  .c-com{color:var(--code-com);font-style:italic;}.c-str{color:var(--code-str);}.c-kw{color:var(--code-kw);}.c-fn{color:var(--code-fn);}.c-num{color:var(--code-num);}
+
+  .mistakebox{border-left:4px solid var(--coral);background:#fbeeec;border-radius:0 8px 8px 0;padding:9px 12px;margin:0 0 11px;}
+  .mistakebox .mlabel{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);font-weight:700;display:block;margin-bottom:3px;}
+  .mistakebox .mtext{font-size:12px;line-height:1.45;color:#3a2320;}
+
+  .whybox{margin:0 0 4px;}
+  .whylabel{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:6px;}
+  .whylist{display:flex;flex-direction:column;gap:5px;}
+  .whyitem{font-size:11.5px;line-height:1.4;color:#4a3714;background:#fbf3e6;border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:6px 9px;}
+
+  .cx{margin-top:auto;padding-top:9px;font-size:10.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px;letter-spacing:.02em;border-top:1px dashed var(--line);}
+
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;}
+  .navbtn{font-family:var(--disp);font-weight:700;font-size:14px;padding:11px 16px;border:2.5px solid var(--ink);background:#fbf8f1;color:var(--ink);border-radius:11px;cursor:pointer;transition:.1s;box-shadow:3px 4px 0 rgba(17,17,17,.85);}
+  .navbtn:hover{transform:translate(-1px,-1px);box-shadow:4px 5px 0 rgba(17,17,17,.85);}
+  .navbtn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 rgba(17,17,17,.85);}
+  .flipbtn{background:var(--coral);color:#fff;}
+  .counter{font-family:var(--disp);font-weight:700;font-size:15px;text-align:center;min-width:70px;}
+  .counter small{display:block;font-family:var(--mono);font-weight:500;font-size:9.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:2px;line-height:1.3;}
+  .util{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+  .util .navbtn{font-size:12px;padding:8px 13px;box-shadow:2px 3px 0 rgba(17,17,17,.85);}
+  .foot{margin-top:26px;font-size:11px;color:var(--muted);text-align:center;line-height:1.7;}
+  .kbd{font-family:var(--mono);border:1px solid var(--muted);border-radius:5px;padding:1px 6px;font-size:10.5px;}
+  @media (max-width:520px){.face{padding:18px 16px;}.navbtn{padding:10px 12px;}body{background-size:100% 30px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Amazon coding loop &#x00B7; "Logical & Maintainable Code" round &#x00B7; write-time habits, not after-the-fact polish</div>
+    <h1>Maintainable Code Round</h1>
+    <p class="sub">This round scores the code artifact itself: organized, readable, extensible. The trap is planning to "clean it up at the end" — that pass almost never happens once the clock is running. Every card here is a habit you apply <strong>while typing</strong>, not a refactor you do after, paired with the Python 3 pattern it produces.</p>
+    <div class="rule"></div>
+    <div class="legend">
+      <span class="dot"><span class="pip skip"></span><b>Sacrificed First</b> — the habits time pressure erodes fastest</span>
+      <span class="dot"><span class="pip build"></span><b>Structural</b> — shapes the solution from the first line</span>
+    </div>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="stage">
+    <div class="card" id="card" onclick="flip()">
+      <div class="face front">
+        <div class="toprow"><span class="eyebrow" id="f-track"></span><span class="tier" id="f-tier"></span></div>
+        <div class="center">
+          <div class="stepnum" id="f-num"></div>
+          <div class="term" id="f-name"></div>
+          <div class="hook" id="f-hook"></div>
+          <div class="underbar"></div>
+          <div class="flip-hint"><span class="arrow"> &#x21BB;</span> flip for the move, Python pattern &amp; mistake</div>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="backscroll">
+          <div class="toprow"><span class="eyebrow" id="b-track"></span><span class="tier" id="b-tier"></span></div>
+          <div class="bterm" id="b-name"></div>
+          <div class="bmeta" id="b-meta"></div>
+          <div class="thinrule"></div>
+          <div class="sectionlabel">&#x25B8; The Move</div>
+          <div class="approach" id="b-approach"></div>
+          <pre id="b-code"></pre>
+          <div class="mistakebox"><span class="mlabel">&#x25B8; The Mistake This Prevents</span><span class="mtext" id="b-mistake"></span></div>
+          <div class="whybox"><div class="whylabel">&#x25B8; Why It's Scored</div><div class="whylist" id="b-why"></div></div>
+          <div class="cx" id="b-cx"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="navbtn" onclick="prev(event)">&#x2039; Prev</button>
+    <div class="counter"><span id="pos">1</span> / <span id="total">1</span><small id="deckname">All</small></div>
+    <button class="navbtn" onclick="next(event)">Next &#x203A;</button>
+  </div>
+  <div class="util">
+    <button class="navbtn flipbtn" onclick="flip(event)">Flip &#x27F3;</button>
+    <button class="navbtn" onclick="shuffle(event)">Shuffle &#x2928;</button>
+    <button class="navbtn" onclick="skipOnly(event)">Sacrificed First &#x2605;</button>
+    <button class="navbtn" onclick="reset(event)">Reset &#x21BA;</button>
+  </div>
+
+  <p class="foot">
+    <span class="kbd">&#x2190;</span>/<span class="kbd">&#x2192;</span> navigate  &#x00B7; <span class="kbd">Space</span> flip  &#x00B7; <span class="kbd">S</span> shuffle  &#x00B7; <span class="kbd">C</span> sacrificed-first only<br>
+    20 cards  &#x00B7; diagnose  &#x2192; organized  &#x2192; readable  &#x2192; extensible  &#x2192; close  &#x2192; the official rubric
+  </p>
+</div>
+
+<script>
+const CARDS = [
+{track:"Orientation",tier:"build",num:"Read This First",name:"What This Round Actually Scores",
+ hook:"It grades what's on the screen when time runs out, not your intentions.",
+ approach:"Amazon frames this round with one literal question: <strong>\u201cif this code were checked into production today, would other engineers want to maintain it?\u201d</strong> Note what that isn't asking for \u2014 not enterprise architecture with a dozen classes, just code that's correct, easy to understand, easy to modify, easy to debug, well structured, and free of unnecessary complexity. Under time pressure, the default is to write correct-but-messy code and mentally promise to clean it up after. That promise almost never gets kept \u2014 the reviewer scores exactly what's on the screen when the clock hits zero.",
+ code:`# The plan most candidates have:
+#   "get it working first, then clean up names/structure"
+#
+# What actually happens in a 45-minute round:
+#   ~35 min getting it working, ~2 min left, no cleanup pass
+#
+# The fix isn't "clean up faster" -- it's writing each habit
+# below AT THE MOMENT you'd otherwise write the messy version.
+# It costs the same number of keystrokes either way.`,
+ mistake:"Treating clean code as a final polish step reserved for \u201cif there's time\u201d \u2014 there is essentially never time.",
+ why:["Sets up every step below \u2014 each one is a write-time substitution, not an edit-time fix","This is the lens to reread the rest of the deck through"],
+ cx:["applies across: <b>every step below</b>"]},
+
+{track:"Diagnostic",tier:"build",num:"Read This Second",name:"The Feedback You're Trying to Avoid",
+ hook:"\u201cCorrect solution, but difficult to follow.\u201d Here's what causes it.",
+ approach:"This is the actual feedback pattern Amazon reviewers leave on technically-correct solutions that still score poorly on maintainability. None of the underlying causes affect whether the code runs \u2014 they affect whether anyone else could work with it. Use this as a reverse index: the moment you notice yourself doing one of these live, you know exactly which habit in this deck to reach for instead.",
+ code:`single-letter variables   -> Name Things for What They Mean, Live
+long methods              -> Decompose From the First Line
+deep nesting               -> Guard Clauses Over Nested Ifs
+repeated logic              -> extract shared logic (Duplication)
+inconsistent naming        -> Name Things for What They Mean, Live
+sparse explanation         -> Narrate Your Intent Out Loud`,
+ mistake:"Assuming \u201ccorrect\u201d is the bar. It's necessary but explicitly not sufficient \u2014 this exact feedback is given to candidates who reach a correct answer through an illegible process.",
+ why:["This is close to verbatim the kind of note that ends up on a real scorecard, not a hypothetical","Each cause maps to one specific card elsewhere in this deck \u2014 use this to diagnose which habit you skipped"],
+ cx:["diagnostic index for: <b>the whole deck</b>"]},
+
+{track:"0 \u00B7 Before You Optimize",tier:"skip",num:"Step 0",name:"Correct First, Optimize Second",
+ hook:"Get something working before reaching for the clever approach.",
+ approach:"Start with a clear, correct solution \u2014 even a brute-force one \u2014 before optimizing. Confirm it works, then improve it. Chasing the optimized approach cold, before a working baseline exists, risks running out of time with nothing correct on the board at all.",
+ code:`# don't start here, hunting for the clever trick cold:
+def solve(nums, target):
+    ...  # searching for the O(n) approach from minute one
+
+# start here instead:
+def solve_brute_force(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+    return []
+# "This works, O(n^2). Now let's optimize the inner loop."`,
+ mistake:"Over-optimizing too early \u2014 reaching for the clever approach before a correct one exists, and running out of time with nothing working to show for it.",
+ why:["A correct baseline is real, bankable progress the moment it exists on the screen","It also gives you something to test the optimized version's output against later"],
+ cx:["precedes: <b>Decompose From the First Line</b>"]},
+
+{track:"1 \u00B7 Well-Organized",tier:"build",num:"Step 1",name:"Decompose From the First Line",
+ hook:"Write named helper functions from the start, not one block to split later.",
+ approach:"Commit to small, named helper functions in your very first lines, not one growing block you intend to refactor once it works. Committing upfront costs nothing extra to type \u2014 it just changes the shape the solution takes from the beginning.",
+ code:`def score_candidate(answer: str) -> int:
+    cleaned = _clean(answer)
+    features = _extract_features(cleaned)
+    return _compute_score(features)
+
+def _clean(text: str) -> str:
+    ...
+
+def _extract_features(text: str) -> dict:
+    ...
+
+def _compute_score(features: dict) -> int:
+    ...`,
+ mistake:"Writing one 40-line function while planning to \u201csplit it up at the end\u201d \u2014 the split almost never happens once the code works and the clock is running out.",
+ why:["This is one of the few clean-code habits that must happen at write-time, since it shapes everything after it","Small named functions are also easier for YOU to debug live if something breaks mid-round"],
+ cx:["precedes: <b>One Level of Abstraction</b>"]},
+
+{track:"1 \u00B7 Well-Organized",tier:"build",num:"Step 2",name:"One Level of Abstraction Per Function",
+ hook:"The moment a function mixes 'what' with 'how,' pull the 'how' out immediately.",
+ approach:"Keep every statement inside a function at the same conceptual altitude. The instant you notice a function mixing high-level orchestration (call a helper) with low-level detail (raw string manipulation, a manual loop), extract the low-level part into its own function right then \u2014 not at the end.",
+ code:`# noticed mid-typing: this mixes altitudes
+def summarize(rows):
+    total = sum(r["amount"] for r in rows)
+    formatted = "$" + format(total / 100, ".2f")   # low-level
+    return formatted
+
+# extract immediately, don't wait
+def summarize(rows):
+    total = _total_amount(rows)
+    return _format_currency(total)
+
+def _total_amount(rows): ...
+def _format_currency(cents): ...`,
+ mistake:"Letting a high-level function slowly accumulate low-level detail because pulling it out \u201clater\u201d feels like it'll cost time \u2014 it's actually cheaper to extract the moment you notice the mix.",
+ why:["Catching this live prevents a function from becoming unreadable by the time it's 'done'","A reviewer can follow a function that stays at one altitude far faster than one that jumps around"],
+ cx:["precedes: <b>Guard Clauses</b>"]},
+
+{track:"1 \u00B7 Well-Organized",tier:"build",num:"Step 3",name:"Guard Clauses Over Nested Ifs",
+ hook:"Write the early return the moment you think of the edge case.",
+ approach:"Handle edge and error conditions with early returns as you write them, keeping the main logic flat. This is a live-typing habit, not a refactor \u2014 write the guard clause the instant you think of the edge case, rather than nesting the happy path inside an if/else you'll have to unwind later.",
+ code:`def process(order):
+    if not order:
+        return None
+    if not order.items:
+        return None
+    # happy path stays flat from here on
+    return compute_total(order.items)`,
+ mistake:"Nesting the happy path three levels deep inside if/else because the guard wasn't written the moment the edge case was thought of \u2014 unwinding that nesting later costs real time.",
+ why:["A flat happy path is dramatically easier to read under time pressure, for both you and the reviewer","Guards written in the moment cost the same keystrokes as nested ifs \u2014 this is a free win"],
+ cx:["precedes: <b>Handle the Standard Edge Cases</b>"]},
+
+{track:"1 \u00B7 Well-Organized",tier:"skip",num:"Step 3.5",name:"Handle the Standard Edge Cases, By Name",
+ hook:"There's a specific, memorizable checklist \u2014 use it every time.",
+ approach:"Before considering a solution finished, explicitly check it against a standard, named set of edge cases: empty arrays, empty strings, <code>None</code>/null values, duplicate values, single-node trees, and single-element arrays. Treat this as a fixed checklist to run every time, not something to remember spontaneously mid-round.",
+ code:`# Standard checklist to run through explicitly:
+#   []  or  ""          -- empty input
+#   None                 -- null / missing value
+#   [x, x, x]            -- duplicate values
+#   a single-node tree    -- root with no children
+#   [x]                  -- single-element array
+
+assert solve([]) == ...
+assert solve([5]) == ...
+assert solve([3, 3, 3]) == ...`,
+ mistake:"Leaving edge-case handling \u201cscattered or overlooked\u201d instead of explicit and early \u2014 the rubric names this exact distinction between a strong and a weak signal.",
+ why:["This is the specific list being checked for, not a generic reminder to 'think about edge cases'","Handling them early \u2014 not bolted on at the end \u2014 is itself part of the strong signal, not just the handling"],
+ cx:["closes out: <b>Well-Organized</b> pillar"]},
+
+{track:"2 \u00B7 Readable",tier:"skip",num:"Step 4",name:"Name Things for What They Mean, Live",
+ hook:"Whatever name you type first is very likely what the reviewer reads.",
+ approach:"Choose a descriptive name the first time you introduce a variable, not a placeholder you plan to rename later. Under time pressure, renaming never actually happens \u2014 so the first name you type is, in practice, the final one.",
+ code:`# resist this reflex:
+d = {}
+for x in l:
+    ...
+
+# type this instead, the FIRST time:
+score_by_user = {}
+for submission in submissions:
+    ...`,
+ mistake:"Telling yourself \u201cI'll clean up the names at the end\u201d \u2014 that mental note is almost never acted on once the code works and time is short.",
+ why:["This is the single most common casualty of interview time pressure, and the cheapest one to prevent","A reviewer reading unfamiliar code leans on names more than almost anything else to follow along"],
+ cx:["precedes: <b>Replace Magic Numbers</b>"]},
+
+{track:"2 \u00B7 Readable",tier:"skip",num:"Step 5",name:"Replace Magic Numbers As You Type Them",
+ hook:"Name the constant the instant the bare literal appears, not after.",
+ approach:"The moment you type a bare literal that carries meaning \u2014 a threshold, a limit, a special string \u2014 name it as a constant right then, not after the function already works with the number baked in.",
+ code:`# don't type this and plan to fix it:
+if score > 70:
+    ...
+
+# type this instead, in the moment:
+PASSING_THRESHOLD = 70
+if score > PASSING_THRESHOLD:
+    ...`,
+ mistake:"Getting the logic working with a bare number first and never circling back \u2014 by the time it works, extracting the constant feels like unnecessary extra work under a ticking clock.",
+ why:["A named constant tells a reviewer what the number MEANS without them asking","Costs zero extra time if done at the moment of typing, versus real time if done as a later pass"],
+ cx:["precedes: <b>Comment the Why</b>"]},
+
+{track:"2 \u00B7 Readable",tier:"skip",num:"Step 6",name:"Comment the Why, Only When Code Can't Say It",
+ hook:"Default to zero comments; earn every one.",
+ approach:"Default to writing no comments at all. Add one only when a decision genuinely isn't obvious from the code itself \u2014 an edge case handled a particular way, a non-obvious constraint from the prompt. Narrating obvious lines wastes interview time and quietly signals the code itself isn't clear enough to stand alone.",
+ code:`# unnecessary -- the code already says this:
+i += 1  # increment i
+
+# earns its place -- explains a non-obvious "why":
+# skip index 0: header row isn't real data per the prompt
+for row in rows[1:]:
+    ...`,
+ mistake:"Narrating every line as you type (\u201cnow I'm looping through...\u201d in comment form) \u2014 burns time and clutters the one place a genuinely important comment needs to stand out.",
+ why:["A comment that explains 'why' is worth far more than ten that restate 'what'","Over-commenting the obvious reads as compensating for unclear code, not adding clarity to it"],
+ cx:["precedes: <b>Type Hints</b>"]},
+
+{track:"2 \u00B7 Readable",tier:"skip",num:"Step 6.5",name:"Narrate Your Intent Out Loud",
+ hook:"Say why you're making a choice, not just what the choice is.",
+ approach:"As you code, narrate your reasoning out loud in real time \u2014 not just what you're doing, but why. When you reach for a specific data structure or approach, say the reason behind it as you write it. This is what turns silent-but-correct code into demonstrated, deliberate decision-making.",
+ code:`seen = {}   # said out loud: "I'm using a hash map here
+            #  because I need constant-time lookups on
+            #  the complement, instead of rescanning."
+for i, x in enumerate(nums):
+    ...`,
+ mistake:"\u201cExplaining nothing\u201d \u2014 coding in total silence and letting the interviewer infer your reasoning from the code alone. This is named as a distinct, common failure, separate from whether the code itself is correct.",
+ why:["Verbal narration is evidence of intent that silent code can't provide on its own","The specific phrasing ('because I need...') is what reads as deliberate rather than lucky"],
+ cx:["distinct from: <b>Comment the Why</b> \u2014 this is spoken, not written"]},
+
+{track:"2 \u00B7 Readable",tier:"skip",num:"Step 6.7",name:"Avoid Clever Code",
+ hook:"If the interviewer has to mentally decode it, it's too clever.",
+ approach:"Prefer the readable version over the clever one-liner, even when the clever version is shorter or feels more impressive. Code that requires the reader to mentally trace through a trick to understand it is a liability in this round, not a flex \u2014 readable beats clever, stated as the explicit standard.",
+ code:`# clever -- reader has to decode the bit trick
+def is_power_of_two(n):
+    return n > 0 and not (n & (n - 1))
+
+# readable -- same result, no decoding required
+def is_power_of_two(n):
+    if n <= 0:
+        return False
+    while n % 2 == 0:
+        n //= 2
+    return n == 1`,
+ mistake:"Reaching for a dense, clever construct to signal skill \u2014 in this round it more often reads as harder to maintain, the opposite of what's being scored.",
+ why:["'Readable beats clever' is stated explicitly as the standard for this round","A clever trick that needs explaining costs you the exact time savings it was supposed to buy"],
+ cx:["pairs with: <b>Comment the Why</b>"]},
+
+{track:"2 \u00B7 Readable",tier:"skip",num:"Step 7",name:"Type Hints to Make the Contract Explicit",
+ hook:"Costs seconds, hands the reviewer the contract for free.",
+ approach:"Annotate function signatures as you write them, not after. It costs almost no time and hands the reviewer the function's contract without them needing to read the body or ask you to explain it out loud.",
+ code:`def dedupe(items: list[str]) -> list[str]:
+    ...
+
+# vs. def dedupe(items): ...
+#   -- reviewer has to infer the type from usage or ask`,
+ mistake:"Skipping hints to save a few keystrokes under time pressure \u2014 the seconds saved are far outweighed by the clarity lost for a reader, including your own future self mid-debug in this same round.",
+ why:["Nearly free to add live, disproportionately valuable to a reader","Signals fluency with the language's tooling, not just the language itself"],
+ cx:["closes out: <b>Readable</b> pillar"]},
+
+{track:"3 \u00B7 Extensible",tier:"build",num:"Step 8",name:"Parameterize Instead of Hardcoding",
+ hook:"If a value could plausibly change, make it a parameter, not a literal.",
+ approach:"When a value could plausibly change \u2014 a threshold, a limit, a source of data \u2014 take it as a parameter or named constant rather than baking it into the function body. This is the cheapest form of extensibility and costs almost nothing extra to type the first time.",
+ code:`# hardcoded -- extending this means editing the function body
+def top_scores(scores):
+    return sorted(scores)[-3:]
+
+# parameterized -- extending this means passing a different k
+def top_scores(scores: list[int], k: int = 3) -> list[int]:
+    return sorted(scores)[-k:]`,
+ mistake:"Hardcoding a value that the prompt already hints might vary (e.g. \u201ctop 3\u201d in a prompt that also mentions configurability), forcing an edit to the function body later instead of a call-site change.",
+ why:["A parameter is often literally the same number of characters as a hardcoded literal \u2014 there's no real cost to doing this live","Directly demonstrates the 'extensible' pillar this round is named for"],
+ cx:["precedes: <b>Design for the Next Caller</b>"]},
+
+{track:"3 \u00B7 Extensible",tier:"build",num:"Step 9",name:"Design the Signature for the Next Caller",
+ hook:"Return values, don't print them \u2014 think one step past this call site.",
+ approach:"Think one step ahead about how this function would plausibly be reused: return a value instead of printing it, accept a general iterable instead of assuming one specific list type, avoid baking in an assumption the prompt didn't actually make. Cheap to get right the first time, expensive to bolt on afterward.",
+ code:`# hard to reuse -- prints instead of returning, can't be tested
+def report(users):
+    print(f"{len(users)} users")
+
+# reusable -- returns, the caller decides what to do with it
+def report(users: list[User]) -> str:
+    return f"{len(users)} users"`,
+ mistake:"Writing a function that only works for exactly how it's called right now (printing instead of returning, assuming a specific container type) \u2014 a small design choice that's nearly free now and a real rewrite later.",
+ why:["A function that returns instead of prints is also trivially testable, which this round's reviewers notice","Shows you're thinking about the function as a reusable unit, not a one-off script"],
+ cx:["precedes: <b>Don't Over-Engineer</b>"]},
+
+{track:"3 \u00B7 Extensible",tier:"build",num:"Step 10",name:"Don't Over-Engineer What Wasn't Asked",
+ hook:"Extensible isn't the same as a plugin framework for one case.",
+ approach:"Extensibility isn't the same as building a plugin framework for a single concrete case \u2014 YAGNI still applies live. Keep the solution as simple as the stated requirements call for, and if you can see a natural generalization, say so out loud rather than spending interview time building for a hypothetical.",
+ code:`# over-engineered for a single, concrete requirement:
+class ScoringStrategyFactory: ...   # only ONE strategy exists
+
+# right-sized: solve what's asked, name the future seam verbally
+def score(answer: str) -> int:
+    ...
+# "If we later needed multiple scoring strategies, I'd pull
+#  this behind an interface -- for now, one implementation
+#  is all the prompt calls for."`,
+ mistake:"Building abstraction layers for hypothetical future requirements nobody asked for \u2014 burns scarce interview time and often introduces bugs inside the unnecessary abstraction itself.",
+ why:["Over-engineering under time pressure is its own red flag, not a sign of seniority","Naming the future seam out loud gets you credit for the judgment without the time cost of building it"],
+ cx:["closes out: <b>Extensible</b> pillar"]},
+
+{track:"4 \u00B7 Close",tier:"skip",num:"Final Step",name:"The Official Pre-Submit Checklist",
+ hook:"Eight yes/no questions to run through before you say 'done.'",
+ approach:"Amazon's own framework for this round comes down to eight specific questions, run right before declaring a solution finished. If every answer is yes \u2014 alongside a correct algorithm with reasonable complexity \u2014 that's the complete bar this round is measuring against. Memorize the eight questions themselves, not just the idea of \u201creview your code.\u201d",
+ code:`# The official pre-submit checklist:
+# [ ] Are my variable names descriptive?
+# [ ] Does each function have a single, clear purpose?
+# [ ] Have I minimized nesting with early returns?
+# [ ] Have I removed obvious duplication?
+# [ ] Did I choose appropriate data structures?
+# [ ] Have I handled edge cases?
+# [ ] Is the overall flow easy to follow?
+# [ ] Could another engineer extend this without rewriting it?`,
+ mistake:"Running a vague \u201clet me look this over\u201d pass instead of these eight specific questions \u2014 specific questions catch specific problems; a vague pass only catches whatever you happen to notice.",
+ why:["This is the literal checklist, not a paraphrase of it \u2014 worth memorizing word for word","Correct algorithm + all eight yes answers is stated as the complete bar for this round"],
+ cx:["closes the loop with: <b>What This Round Actually Scores</b>"]},
+
+{track:"Reference",tier:"build",num:"The Rubric",name:"Strong vs. Weak Signal, By Category",
+ hook:"Seven categories, scored independently \u2014 one weak category still counts against you.",
+ approach:"The official rubric scores seven categories independently. The \u201cweak signal\u201d wording is often more useful to know cold than the strong side, since it tells you precisely what to avoid rather than vaguely what to aim toward. A strong Data Structures choice doesn't offset weak Naming \u2014 each category is graded on its own.",
+ code:`Naming          strong: descriptive names
+                weak:   single letters, no context
+
+Structure       strong: small, focused functions
+                weak:   one large, mixed-purpose function
+
+Readability     strong: clear flow, limited nesting
+                weak:   complex branching, hard to follow
+
+Duplication     strong: shared logic extracted properly
+                weak:   repeated, near-identical blocks
+
+Edge Cases      strong: handled explicitly and early
+                weak:   scattered or overlooked
+
+Data Structures strong: appropriate and justified
+                weak:   inefficient or unexplained
+
+Extensibility   strong: easy to modify behavior
+                weak:   changes require editing many places`,
+ mistake:"Assuming excelling in one category (e.g. a clever data structure choice) compensates for weakness in another (e.g. poor naming) \u2014 the categories are independent, not averaged in your favor.",
+ why:["Seven independent categories mean there's no single 'save' \u2014 each one needs its own yes","The weak-signal column is a literal checklist of what to actively avoid, not just a contrast for context"],
+ cx:["source: <b>the official rubric</b>"]},
+
+{track:"Reference",tier:"build",num:"Senior Narration",name:"Merge K Sorted Lists, Explained Well",
+ hook:"The algorithm is half the answer \u2014 the organization is the other half.",
+ approach:"A modeled senior-level answer to Merge K Sorted Lists: recognizing each list is already sorted, so re-flattening and re-sorting everything would waste that structure; maintaining a min-heap of each list's current head; repeatedly extracting the smallest node and pushing its successor. The maintainability-specific detail is deliberately separating heap initialization from the merge loop into two distinct pieces, specifically to keep the implementation easier to read and test \u2014 and saying so out loud, not just doing it silently.",
+ code:`import heapq
+
+def merge_k_lists(lists):
+    heap = _init_heap(lists)        # separated: testable alone
+    return _merge_from_heap(heap)   # separated: readable alone
+
+def _init_heap(lists):
+    heap = []
+    for i, node in enumerate(lists):
+        if node:
+            heapq.heappush(heap, (node.val, i, node))
+    return heap
+
+def _merge_from_heap(heap):
+    dummy = tail = ListNode()
+    while heap:
+        val, i, node = heapq.heappop(heap)
+        tail.next = node
+        tail = tail.next
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next`,
+ mistake:"Explaining only the algorithm (\u201cI'll use a heap\u201d) without ever mentioning the structural choice behind splitting it into two functions \u2014 that structural narration is exactly what separates a senior-sounding answer from a merely correct one.",
+ why:["Notice the explanation names WHY the structure exists ('to keep it easier to read and test'), not just what it does","This is what 'well-organized' sounds like stated out loud, not just typed silently"],
+ cx:["ties together: <b>Decompose</b> + <b>Narrate Your Intent</b>"]},
+
+{track:"Reference",tier:"build",num:"Worked Through",name:"All 10 Steps, One Function",
+ hook:"How the habits stack on a single function, at a glance.",
+ approach:"Applied together on one small function: decompose into named helpers from the first line; keep each helper at one level of abstraction; guard the edge cases with early returns; name every variable for what it holds the first time; name every bare literal as a constant the moment it appears; skip comments except the one genuinely non-obvious decision; annotate the signature with types; take the count/threshold as a parameter instead of hardcoding it; return a value instead of printing so the function is reusable; resist building an abstraction for a case that wasn't asked for; and spend the last minute re-reading the whole thing once before calling it done.",
+ code:`PASSING_THRESHOLD = 70   # step 5: named, not magic
+
+def score_submissions(
+    submissions: list[str], k: int = 3        # step 7, step 8
+) -> list[int]:
+    if not submissions:                        # step 3: guard
+        return []
+    cleaned = [_clean(s) for s in submissions]  # step 1: helper
+    scores = [_score_one(c) for c in cleaned]   # step 2: one altitude
+    return sorted(scores, reverse=True)[:k]     # step 9: returns
+
+def _clean(text: str) -> str: ...
+def _score_one(text: str) -> int: ...
+# no ScoringStrategyFactory for one scoring method (step 10)`,
+ mistake:"Notice none of these habits added extra lines or extra time \u2014 they're substitutions for the messy version, not additions on top of it.",
+ why:["This is the shape a strong answer takes on almost any prompt in this round","Practice these substitutions on problems you already know cold \u2014 the habit is the muscle being built, not this specific function"],
+ cx:["ties together: <b>all 10 steps</b>"]},
+];
+
+/* ---- syntax highlighter ---- */
+const KW = new Set(["def","class","return","if","elif","else","while","for","in","not","and","or","is","None","True","False","import","from","self","del","pass","break","continue","lambda","yield","with","as","try","except","finally","raise","global","nonlocal"]);
+const FN = new Set(["print","len","range","set","dict","list","tuple","sum","max","min","append","pop","get","enumerate","sorted","format","f"]);
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function highlight(code){
+  return code.replace(/(#.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|([A-Za-z_]\w*)|(\d+)|([\s\S])/g,
+    (m,com,str,word,num,other)=>{
+      if(com!==undefined)  return '<span class="c-com">'+esc(com)+'</span>';
+      if(str!==undefined)  return '<span class="c-str">'+esc(str)+'</span>';
+      if(word!==undefined){
+        if(KW.has(word)) return '<span class="c-kw">'+word+'</span>';
+        if(FN.has(word)) return '<span class="c-fn">'+word+'</span>';
+        return esc(word);
+      }
+      if(num!==undefined)  return '<span class="c-num">'+num+'</span>';
+      return esc(other);
+    });
+}
+
+/* ---- app ---- */
+const TRACKS = ["All", ...Array.from(new Set(CARDS.map(c=>c.track)))];
+let filter="All", deck=CARDS.slice(), idx=0;
+const $=id=>document.getElementById(id);
+const TIER_LABEL={skip:"Sacrificed First",build:"Structural"};
+
+function buildFilters(){
+  const box=$("filters"); box.innerHTML="";
+  TRACKS.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="chip"+(t===filter?" active":"");
+    b.textContent=t;
+    b.onclick=()=>{filter=t;applyFilter();};
+    box.appendChild(b);
+  });
+}
+function applyFilter(){
+  deck = filter==="All" ? CARDS.slice() : CARDS.filter(c=>c.track===filter);
+  idx=0; buildFilters(); render();
+}
+function render(){
+  const c=deck[idx];
+  $("card").classList.remove("flipped");
+  $("f-track").textContent=c.track;
+  $("b-track").textContent=c.track;
+  ["f","b"].forEach(p=>{
+    const el=$(p+"-tier");
+    el.textContent=TIER_LABEL[c.tier];
+    el.className="tier "+c.tier;
+  });
+  $("f-num").textContent=c.num;
+  $("f-name").textContent=c.name;
+  $("f-hook").textContent=c.hook;
+  $("b-name").textContent=c.num+" \u00B7 "+c.name;
+  $("b-meta").textContent=c.track;
+  $("b-approach").innerHTML=c.approach;
+  $("b-code").innerHTML=highlight(c.code);
+  $("b-mistake").textContent=c.mistake;
+  $("b-why").innerHTML=c.why.map(w=>`<div class="whyitem">${w}</div>`).join("");
+  $("b-cx").innerHTML=(c.cx||[]).map(x=>"<span>"+x+"</span>").join("");
+  $("pos").textContent=idx+1;
+  $("total").textContent=deck.length;
+  $("deckname").textContent=filter;
+  const bs=document.querySelector(".backscroll"); if(bs) bs.scrollTop=0;
+}
+function flip(e){if(e)e.stopPropagation();$("card").classList.toggle("flipped");}
+function next(e){if(e)e.stopPropagation();idx=(idx+1)%deck.length;render();}
+function prev(e){if(e)e.stopPropagation();idx=(idx-1+deck.length)%deck.length;render();}
+function shuffle(e){if(e)e.stopPropagation();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}idx=0;render();}
+function skipOnly(e){if(e)e.stopPropagation();filter="All";deck=CARDS.filter(c=>c.tier==="skip");idx=0;buildFilters();$("deckname").textContent="Sacrificed First";render();}
+function reset(e){if(e)e.stopPropagation();filter="All";applyFilter();}
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="ArrowRight")next();
+  else if(ev.key==="ArrowLeft")prev();
+  else if(ev.key===" "){ev.preventDefault();flip();}
+  else if(ev.key.toLowerCase()==="s")shuffle();
+  else if(ev.key.toLowerCase()==="c")skipOnly();
+});
+buildFilters();render();
+</script>
+</body>
+</html>
